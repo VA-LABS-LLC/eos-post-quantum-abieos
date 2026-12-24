@@ -19,6 +19,7 @@ set(CMAKE_CXX_EXTENSIONS ON)
 
 option(ABIEOS_NO_INT128 "disable use of __int128" OFF)
 option(ABIEOS_ONLY_LIBRARY "define and build the ABIEOS library" OFF)
+option(ABIEOS_ALCOR_KEYS "number the key types as Alcor does (its EM and ED types come before the post-quantum ones)" OFF)
 
 if(NOT DEFINED SKIP_SUBMODULE_CHECK)
   execute_process(COMMAND git submodule status --recursive
@@ -45,11 +46,19 @@ if(ABIEOS_NO_INT128)
 target_compile_definitions(abieos PUBLIC ABIEOS_NO_INT128)
 endif()
 
+if(ABIEOS_ALCOR_KEYS)
+target_compile_definitions(abieos PUBLIC ABIEOS_ALCOR_KEYS) # users see the same types
+endif()
+
 add_library(abieos_module MODULE src/abieos.cpp src/abi.cpp src/crypto.cpp include/eosio/fpconv.c)
 target_include_directories(abieos_module PUBLIC 
                           "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>/include;" 
                           "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>/external/rapidjson/include" 
                           "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+
+if(ABIEOS_ALCOR_KEYS)
+target_compile_definitions(abieos_module PUBLIC ABIEOS_ALCOR_KEYS)
+endif()
 
 target_link_libraries(abieos_module ${CMAKE_THREAD_LIBS_INIT})
 set_target_properties(abieos_module PROPERTIES OUTPUT_NAME "abieos")
@@ -69,6 +78,10 @@ endif()
 add_executable(test_abieos_key src/key_test.cpp src/abieos.cpp)
 target_link_libraries(test_abieos_key abieos ${CMAKE_THREAD_LIBS_INIT})
 add_test(NAME test_abieos_key COMMAND test_abieos_key)
+
+add_executable(test_abieos_pq src/pq_test.cpp)
+target_link_libraries(test_abieos_pq abieos ${CMAKE_THREAD_LIBS_INIT})
+add_test(NAME test_abieos_pq COMMAND test_abieos_pq ${CMAKE_CURRENT_SOURCE_DIR}/test/pq_keys.txt)
 
 add_executable(test_abieos_reflect src/reflect_test.cpp)
 target_include_directories(test_abieos_reflect PRIVATE include)

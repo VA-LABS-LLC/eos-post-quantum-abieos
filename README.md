@@ -1,4 +1,31 @@
-## abieos
+# abieos with post-quantum keys (prototype)
+
+> [!WARNING]
+> **Prototype for testing and discussion. It has had no external audit. Do not use it on a main network or with real
+> assets.** Interfaces, key formats and feature digests can change. FN-DSA here follows a pre-standard version, and MAYO
+> is a candidate, not a standard. Not affiliated with or endorsed by the upstream projects.
+>
+> **测试版，没有经过外部审计。不能用于主网，也不能用于真实资产。**
+
+Repositories of this prototype:
+[node (Spring and Alcor)](https://github.com/VA-LABS-LLC/eos-post-quantum-spring) ·
+[system contracts](https://github.com/VA-LABS-LLC/eos-post-quantum-system-contracts) ·
+[CDT headers](https://github.com/VA-LABS-LLC/eos-post-quantum-cdt) ·
+[abieos](https://github.com/VA-LABS-LLC/eos-post-quantum-abieos) ·
+[wallet](https://github.com/VA-LABS-LLC/eos-post-quantum-wallet)
+
+**This copy reads post-quantum keys and signatures (prototype).** It is abieos b905ba4a, the version Spring 1.2.2 pins,
+with eight more alternatives in `public_key` and `signature`, so that a state history reader can decode blocks, schedules
+and permissions of a chain with the prototype's protocol features. The first commit holds the stock files.
+
+- Build with `-DABIEOS_ALCOR_KEYS=ON` to read an Alcor chain: it numbers the new types from 5, Spring from 3. One build
+  reads one kind of chain. Text forms are the same on both.
+- A public key is 32 bytes. A signature is the whole public key and the raw signature, 1.5 to 8 KB, without a length.
+- Base58 conversion takes several digits at a time. Digit by digit, as before, it grows too slow at these sizes.
+- The state history ABI has `finality_extension_pq` for blocks that set a finalizer policy with post-quantum keys. Use it
+  instead of `finality_extension` when the top bit of the policy's generation (byte 9 of the extension, 0x80) is set.
+- Private keys of the new types are not read. `test_abieos_pq` checks all of it against strings made by `eos-post-quantum-wallet`.
+- To use it, copy it over `tests/abieos` of a Spring tree.
 
 Binary <> JSON conversion using ABIs. Compatible with languages which can interface to C; see [src/abieos.h](src/abieos.h).
 
